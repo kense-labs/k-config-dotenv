@@ -1,8 +1,8 @@
 {
-  "scope": "dotenv 赋值、export、单双引号和注释，不展开变量。最多 128 项，保留行号和层号，整层提交，不解码反斜线转义。",
-  "domain": "8 个键的所有二元组合，同层重复诊断及跨层回滚。",
+  "scope": "dotenv 赋值、export、单双引号和注释，不展开变量。最多 128 项，保留行号和层号，整层提交，不解码反斜线转义。 新增单文件整份替换，读取上限 65536 字节，拒绝 NUL，失败保留旧配置。",
+  "domain": "8 个键的所有二元组合，同层重复诊断及跨层回滚。 追加 128 项，枚举五个键的存在组合、重复项和 NUL，验证删除已消失键和失败保持。文件边界另用端到端测试，不覆盖任意 I/O 故障和并发写。",
   "mutant": [
-    "        if id >= 0 && next.items[id].layer == layer { return false; }",
-    "        if id >= 0 && next.items[id].layer > layer { return false; }"
+    "if contains(text, 0) { return 3; }",
+    "if false { return 3; }"
   ]
 }

@@ -1,6 +1,7 @@
 namespace config_dotenv;
 
 import std;
+import os;
 
 struct Entry { key: u8[..127] = "", value: u8[..255] = "", layer: i64 = 0, line: i64 = 0 }
 struct Config { items: Entry[128] = [Entry { .. }; 128], n: i64 = 0, last: i64 = -1 }
@@ -47,4 +48,34 @@ fn read_env(cfg: Config&, text: const u8[:], layer: i64, err: Error&) -> bool {
     }
 
     next.last = layer; cfg = next; err = Error { .. }; return true;
+}
+
+// Reload one complete file. A successful reload drops keys removed by the writer.
+fn replace_env(cfg: Config&, text: const u8[:], err: Error&) -> i64 {
+    err = Error { .. };
+    if text.len > 65536 { return 2; }
+    if contains(text, 0) { return 3; }
+    var next = Config { .. };
+    if !read_env(next, text, 0, err) { return 3; }
+    cfg = next;
+    return 0;
+}
+fn load_env(path: const u8[:], cfg: Config&, err: Error&) -> i64 {
+    err = Error { .. };
+    if path.len == 0 || contains(path, 0) { return 1; }
+    var data = str(""); var failed = false;
+    let opened = with_read_file(path) {
+        while data.len <= 65536 {
+            let count = it(data, 65537 - data.len);
+            if count < 0 { failed = true; break; }
+            if count == 0 { break; }
+        }
+    };
+    if !opened || failed { return 1; }
+    return replace_env(cfg, data, err);
+}
+fn lookup(cfg: Config&, name: const u8[:]) -> const u8[:] {
+    let i = find_key(cfg, name);
+    if i < 0 { return ""; }
+    return cfg.items[i].value[..];
 }
