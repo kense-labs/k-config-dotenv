@@ -1,0 +1,8 @@
+{
+  "scope": "dotenv 赋值、export、单双引号和注释，不展开变量。最多 128 项，保留行号和层号，整层提交，不解码反斜线转义。",
+  "domain": "8 个键的所有二元组合，同层重复诊断及跨层回滚。",
+  "mutant": [
+    "        if id >= 0 && next.items[id].layer == layer { return false; }",
+    "        if id >= 0 && next.items[id].layer > layer { return false; }"
+  ]
+}

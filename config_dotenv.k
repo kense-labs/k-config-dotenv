@@ -1,0 +1,50 @@
+namespace config_dotenv;
+
+import std;
+
+struct Entry { key: u8[..127] = "", value: u8[..255] = "", layer: i64 = 0, line: i64 = 0 }
+struct Config { items: Entry[128] = [Entry { .. }; 128], n: i64 = 0, last: i64 = -1 }
+struct Error { line: i64 = 0, key: u8[..127] = "" }
+fn dotenv_diagnostic(err: Error&) -> u8[>..] { return str("line ", err.line, " key ", err.key); }
+fn find_key(cfg: Config&, name: const u8[:]) -> i64 {
+    for i in cfg.n { if cfg.items[i].key[..] == name { return i; } } return -1;
+}
+fn valid_name(s: const u8[:]) -> bool {
+    if s.len == 0 || s.len > 127 { return false; }
+    for j in s.len { let c = s[j]; if j == 0 && c >= '0' && c <= '9' { return false; }
+        if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_') { return false; } }
+    return true;
+}
+fn strip(s: const u8[:]) -> const u8[:] {
+    var quote: u8 = 0;
+    for i in s.len { let c = s[i];
+        if quote != 0 { if c == quote { quote = 0; } }
+        else if c == 34 || c == 39 { quote = c; }
+        else if c == 35 { return trim(s[..i]); } }
+    return trim(s);
+}
+fn read_env(cfg: Config&, text: const u8[:], layer: i64, err: Error&) -> bool {
+    err = Error { .. }; if layer <= cfg.last { return false; }
+    var next = cfg; var section: u8[..127] = "";
+    for row in split(text, '\n') {
+        err.line += 1; err.key = "";
+        var line = strip(row); if line.len == 0 { continue; }
+        if starts_with(line, "export ") { line = trim(line[7..]); if line.len == 0 { return false; } }
+        let k, v, found = split_once(line, '='); let name = trim(k); let raw = trim(v);
+        if !found || !valid_name(name) { return false; }
+        var path = str(""); if section.len != 0 { format(path, section, "."); } path.append(name);
+        if path.len > 127 { return false; } err.key = path[..];
+        var value = raw;
+        if raw.len > 0 && (raw[0] == 34 || raw[0] == 39) {
+            if raw.len < 2 || raw[raw.len - 1] != raw[0] { return false; }
+            value = raw[1..raw.len - 1]; if contains(value, raw[0]) { return false; }
+        } else {}
+        if value.len > 255 { return false; }
+        var id = find_key(next, path);
+        if id >= 0 && next.items[id].layer == layer { return false; }
+        if id < 0 { if next.n == 128 { return false; } id = next.n; next.n += 1; }
+        next.items[id] = Entry { path[..], value, layer, err.line };
+    }
+
+    next.last = layer; cfg = next; err = Error { .. }; return true;
+}
