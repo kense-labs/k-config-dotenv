@@ -20,7 +20,7 @@ dotenv 赋值、export、单双引号和注释，不展开变量。最多 128 �
 Install via the K package manager (`k >= 0.8.5`) with SemVer range resolution:
 
 ```sh
-k add kense-labs/k-config-dotenv --version "^0.2.2"
+k add kense-labs/k-config-dotenv --version "^0.3.0"
 k lock
 k audit
 ```

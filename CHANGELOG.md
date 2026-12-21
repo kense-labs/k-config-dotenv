@@ -2,6 +2,14 @@
 
 All notable changes to `k-config-dotenv` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- Added `reset`, `count`, `has`, `lookup_or`, and `lookup_i64` to `config_dotenv`.
+
+### Changed
+- Replaced full `Config` struct copies in `read_env` and `replace_env` with staged writes and a zero-allocation line scanner.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification
